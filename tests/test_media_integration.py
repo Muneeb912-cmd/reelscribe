@@ -2,8 +2,7 @@
 
 import subprocess
 import threading
-from functools import partial
-from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 import pytest
 
@@ -37,10 +36,39 @@ def test_extract_and_split(sample_video, tmp_path):
     assert abs(offsets[-1] - 90) < 2
 
 
+def range_server(data: bytes) -> ThreadingHTTPServer:
+    """Serves ``data`` with HTTP Range support, like a CDN, Loom or Google Drive."""
+
+    class Handler(BaseHTTPRequestHandler):
+        def log_message(self, *args):
+            pass
+
+        def do_GET(self):
+            rng = self.headers.get("Range")
+            if rng:
+                start_s, _, end_s = rng.split("=", 1)[1].partition("-")
+                start = int(start_s)
+                stop = int(end_s) + 1 if end_s else len(data)
+                body = data[start:stop]
+                self.send_response(206)
+                self.send_header("Content-Range", f"bytes {start}-{stop - 1}/{len(data)}")
+            else:
+                body = data
+                self.send_response(200)
+            self.send_header("Content-Type", "video/mp4")
+            self.send_header("Accept-Ranges", "bytes")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            try:
+                self.wfile.write(body)
+            except (BrokenPipeError, ConnectionResetError):
+                pass  # ffmpeg closes connections when it seeks
+
+    return ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+
+
 def test_stream_audio_from_http(sample_video, tmp_path):
-    handler = partial(SimpleHTTPRequestHandler, directory=str(sample_video.parent))
-    handler.log_message = lambda *a: None
-    httpd = ThreadingHTTPServer(("127.0.0.1", 0), handler)
+    httpd = range_server(sample_video.read_bytes())
     threading.Thread(target=httpd.serve_forever, daemon=True).start()
     try:
         url = f"http://127.0.0.1:{httpd.server_port}/sample.mp4"
