@@ -25,8 +25,12 @@ jobs:
       fail-fast: false
       matrix:
         os: [ubuntu-latest]
-        python: ["3.9", "3.10", "3.11", "3.12", "3.13"]
+        python: ["3.10", "3.11", "3.12", "3.13"]
         include:
+          # setup-python has no 3.9 build for ubuntu-latest (26.04); 3.9 is the
+          # system Python on current macOS, so keep testing it on 24.04.
+          - os: ubuntu-24.04
+            python: "3.9"
           - os: macos-latest
             python: "3.12"
           - os: windows-latest
