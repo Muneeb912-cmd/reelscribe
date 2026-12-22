@@ -1,0 +1,49 @@
+# reelscribe configuration. Every key is optional; see DEFAULTS in
+# reelscribe/config.py for the full list. ${ENV_VAR} references are expanded.
+
+output_dir: ./reelscribe-output
+transcriber: openai          # openai | gemini | whisper | <plugin>
+language: null               # e.g. en; null lets the model detect it
+llms: [anthropic]            # one or more of: anthropic, openai, gemini, <alias>
+outputs: [transcript, srt, json, review]
+templates: []                # e.g. [meeting-notes, ./my-template.md]
+template_dirs: []            # extra folders searched for templates by name
+concurrency: 4
+
+review:
+  max_output_tokens: 8000
+  # temperature: 0.2         # optional; not sent to Claude, which no longer accepts it
+  extra_instructions: ""
+
+providers:
+  anthropic:
+    model: claude-sonnet-5-6
+    api_key: ${ANTHROPIC_API_KEY}
+  openai:
+    model: gpt-6.2-sol
+    transcription_model: gpt-transcribe
+    api_key: ${OPENAI_API_KEY}
+  gemini:
+    model: gemini-3.8-flash
+    transcription_model: gemini-3.8-flash
+    api_key: ${GEMINI_API_KEY}
+
+  # Any OpenAI-compatible endpoint (OpenRouter, Groq, Ollama, Azure, vLLM...)
+  # can be added as an alias and used with --llm local-llama:
+  # local-llama:
+  #   type: openai
+  #   base_url: http://localhost:11434/v1
+  #   api_key: ollama
+  #   model: llama3.3
+
+media:
+  download: auto             # auto | always | never (never = stream audio only)
+  stream_threshold_mb: 500   # remote videos bigger than this are streamed, not downloaded
+  keep_downloads: false      # delete downloaded videos once transcribed
+  chunk_seconds: 600         # audio is split into chunks this long for transcription
+
+sources:
+  gdrive:
+    auth: auto               # auto | public | api_key | service_account | oauth
+  loom:
+    cookie: ${LOOM_COOKIE}   # only needed for private Loom videos

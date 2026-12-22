@@ -1,0 +1,16 @@
+{
+  "name": "reelscribe",
+  "owner": { "name": "Muneeb", "url": "https://github.com/Muneeb912-cmd" },
+  "metadata": {
+    "description": "Video transcription and review skills"
+  },
+  "plugins": [
+    {
+      "name": "reelscribe",
+      "source": "./",
+      "description": "Transcribe Loom, Google Drive and local videos, then write template-driven and general reviews with Claude, GPT or Gemini.",
+      "version": "0.1.0",
+      "category": "productivity"
+    }
+  ]
+}

@@ -1,0 +1,73 @@
+[build-system]
+requires = ["hatchling>=1.18"]
+build-backend = "hatchling.build"
+
+[project]
+name = "reelscribe"
+version = "0.1.0"
+description = "Transcribe videos from Loom, Google Drive or local storage and turn them into transcripts, template-driven reviews and general reviews with Claude, GPT or Gemini."
+readme = "README.md"
+requires-python = ">=3.9"
+license = "MIT"
+authors = [{ name = "Muneeb" }]
+keywords = [
+  "transcription", "video", "loom", "google-drive", "claude", "openai", "gemini",
+  "llm", "ai-skill", "agent-skill", "meeting-notes", "speech-to-text",
+]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Environment :: Console",
+  "Intended Audience :: Developers",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.9",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Topic :: Multimedia :: Sound/Audio :: Speech",
+  "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+dependencies = ["pyyaml>=6.0"]
+
+[project.optional-dependencies]
+anthropic = ["anthropic>=2.0"]
+openai = ["openai>=1.60"]
+gemini = ["google-genai>=1.0"]
+gdrive = ["google-auth[requests]>=2.20", "google-auth-oauthlib>=1.0"]
+whisper = ["faster-whisper>=1.0"]
+all = [
+  "anthropic>=2.0",
+  "openai>=1.60",
+  "google-genai>=1.0",
+  "google-auth[requests]>=2.20",
+  "google-auth-oauthlib>=1.0",
+]
+dev = ["pytest>=7.4", "ruff>=0.6"]
+
+[project.scripts]
+reelscribe = "reelscribe.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/Muneeb912-cmd/reelscribe"
+Repository = "https://github.com/Muneeb912-cmd/reelscribe"
+Issues = "https://github.com/Muneeb912-cmd/reelscribe/issues"
+Changelog = "https://github.com/Muneeb912-cmd/reelscribe/blob/main/CHANGELOG.md"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/reelscribe"]
+
+[tool.hatch.build.targets.sdist]
+include = ["src", "tests", "README.md", "LICENSE", "CHANGELOG.md"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+
+[tool.ruff]
+line-length = 120
+target-version = "py39"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP"]
+ignore = ["UP006", "UP007", "UP035", "UP045", "B904"]

@@ -1,0 +1,19 @@
+# Changelog
+
+All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
+
+## [Unreleased]
+
+## [0.1.0] - 2026-12-22
+
+### Added
+- Sources: Loom, Google Drive (public, API key, service account, OAuth), direct URLs (including HLS) and local files.
+- Transcribers: OpenAI (`gpt-transcribe`, `whisper-1`, compatible endpoints), Gemini (timestamps and speaker labels) and offline faster-whisper.
+- Reviews with Claude, GPT and Gemini: a general review and template-driven reviews, with several LLMs side by side.
+- Six built-in templates and a Markdown template format with front-matter instructions.
+- Outputs: plain-text, timestamped text, SRT, VTT and JSON transcripts, review Markdown and a `run.json` manifest.
+- Large-file handling: audio-only streaming for big remote videos, resumable downloads, disk-space checks, deletion of downloads after transcription, parallel chunked transcription and map-reduce reviews.
+- Caching of media and transcripts; `reelscribe cache` command.
+- Plugin registries with entry points for sources, transcribers, LLMs and outputs; aliases for OpenAI-compatible providers.
+- CLI (`run`, `transcribe`, `review`, `templates`, `providers`, `cache`, `auth`, `init`) and Python API.
+- `video-review` agent skill, packaged as a Claude Code plugin and marketplace.
