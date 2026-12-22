@@ -5,7 +5,7 @@ Thanks for helping. Bug reports, new providers, sources, templates and docs are 
 ## Setup
 
 ```bash
-git clone https://github.com/Muneeb912-cmd/reelscribe && cd reelscribe
+git clone --recurse-submodules https://github.com/Muneeb912-cmd/reelscribe && cd reelscribe
 python -m venv .venv && . .venv/bin/activate
 pip install -e ".[all,dev]"
 pytest
@@ -15,6 +15,8 @@ ruff check .
 Tests must not need network access or API keys. Use the fakes in `tests/conftest.py` and stand-in clients (see `tests/test_providers.py`). Tests that need ffmpeg skip themselves when it is missing; CI installs it.
 
 ## Guidelines
+
+Project rules live in [AGENTS.md](AGENTS.md); it builds on the [AI Engineering Playbook](https://github.com/Muneeb912-cmd/ai-engineering-playbook), included as the `.playbook` submodule (`git submodule update --init` if it is empty). Commits follow [Conventional Commits](https://www.conventionalcommits.org/).
 
 - Python 3.9+ (`from __future__ import annotations` in every module).
 - The core depends only on PyYAML. Provider SDKs belong in optional extras and are imported inside the plugin, raising `MissingDependencyError` when absent.

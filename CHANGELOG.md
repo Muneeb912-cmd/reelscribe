@@ -4,6 +4,9 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Added
+- AI Engineering Playbook v1.3.1 as the `.playbook` submodule, with `AGENTS.md` project rules and `CLAUDE.md`.
+
 ## [0.1.0] - 2026-12-22
 
 ### Added
