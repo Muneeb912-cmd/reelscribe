@@ -18,6 +18,8 @@ Set `REPORTS_ROOT = ~/reports` (keep records out of this public repository; see 
   - `ruff check .`: lint
   - `python -m build`: build the wheel and sdist (check templates/prompts are inside)
   - `claude plugin validate .`: check the Claude Code plugin and marketplace manifests
+  - `reelscribe ui --no-browser --port 0`: run the web UI (prints the tokenized URL)
+- The web UI (`src/reelscribe/ui/`) can read local paths and spend API credits: keep the token check, loopback Host check and CSP on every route, and render model output only through the escaping Markdown renderer (no `innerHTML` with raw text).
 - Pushes that touch `.github/workflows/` go over SSH (`git push git@github.com:Muneeb912-cmd/reelscribe.git <branch>`); the HTTPS token lacks the `workflow` scope.
 
 ## Conflicts with the playbook
