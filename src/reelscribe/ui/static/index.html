@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="reelscribe-token" content="__TOKEN__">
+  <title>reelscribe</title>
+  <link rel="icon" href="/static/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/static/style.css">
+  <script src="/static/app.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <img src="/static/icon.svg" alt="" width="28" height="28">
+      <span class="brand-name">reelscribe</span>
+      <span class="version" id="version"></span>
+    </div>
+    <button class="status-chips" id="status-chips" type="button" aria-label="Show setup status"></button>
+  </header>
+
+  <main class="layout">
+    <!-- New run -->
+    <section class="panel form-panel" aria-labelledby="new-run-title">
+      <h2 id="new-run-title">New run</h2>
+      <form id="run-form" novalidate>
+        <fieldset class="step">
+          <legend><span class="step-num">1</span> Video</legend>
+          <div class="segmented" role="tablist" aria-label="Video source">
+            <button type="button" role="tab" data-src="link" aria-selected="true">Link</button>
+            <button type="button" role="tab" data-src="upload" aria-selected="false">Upload</button>
+            <button type="button" role="tab" data-src="path" aria-selected="false">File on disk</button>
+          </div>
+          <div class="src-pane" data-pane="link">
+            <input id="src-link" type="url" placeholder="Paste a Loom, Google Drive or video link" autocomplete="off">
+            <p class="hint" id="src-link-hint">Loom share links, Google Drive file links and direct media URLs.</p>
+          </div>
+          <div class="src-pane" data-pane="upload" hidden>
+            <label class="dropzone" id="dropzone">
+              <input type="file" id="src-file" accept="video/*,audio/*">
+              <span class="dz-title">Drop a video or audio file here</span>
+              <span class="hint">or click to choose. Large files are streamed to disk.</span>
+            </label>
+            <div class="upload-progress" id="upload-progress" hidden>
+              <div class="bar"><div class="fill" id="upload-fill"></div></div>
+              <span id="upload-label"></span>
+            </div>
+          </div>
+          <div class="src-pane" data-pane="path" hidden>
+            <input id="src-path" type="text" placeholder="/Users/me/Movies/meeting.mp4" autocomplete="off">
+            <p class="hint">Read in place, never copied. Best for very large files.</p>
+          </div>
+        </fieldset>
+
+        <fieldset class="step">
+          <legend><span class="step-num">2</span> Transcription</legend>
+          <div class="row">
+            <select id="transcriber" aria-label="Transcription provider"></select>
+            <input id="transcriber-model" type="text" placeholder="default model" aria-label="Transcription model" autocomplete="off">
+          </div>
+          <p class="hint warn" id="transcriber-warn" hidden></p>
+        </fieldset>
+
+        <fieldset class="step">
+          <legend><span class="step-num">3</span> Reviews</legend>
+          <p class="sub">Reviewed by (pick several to compare)</p>
+          <div id="llm-list" class="llm-list"></div>
+          <label class="check"><input type="checkbox" id="general-review" checked> General review</label>
+          <div class="templates-head">
+            <p class="sub">Templates</p>
+            <button type="button" class="link-btn" id="new-template">+ New template</button>
+          </div>
+          <div id="template-chips" class="chips"></div>
+        </fieldset>
+
+        <fieldset class="step">
+          <legend><span class="step-num">4</span> Transcript files</legend>
+          <div id="outputs" class="chips"></div>
+        </fieldset>
+
+        <details class="advanced">
+          <summary>Advanced</summary>
+          <div class="grid2">
+            <label>Spoken language <input id="language" type="text" placeholder="auto (e.g. en)"></label>
+            <label>Review language <input id="review-language" type="text" placeholder="same as video"></label>
+          </div>
+          <label>Extra instructions for reviews
+            <textarea id="instructions" rows="2" placeholder="e.g. Focus on risks and blockers"></textarea>
+          </label>
+          <label class="check"><input type="checkbox" id="no-cache"> Ignore cache (download and transcribe again)</label>
+        </details>
+
+        <p class="form-error" id="form-error" role="alert" hidden></p>
+        <button type="submit" class="primary" id="run-btn">Transcribe and review</button>
+      </form>
+    </section>
+
+    <!-- Jobs + results -->
+    <section class="panel results-panel" aria-labelledby="runs-title">
+      <div class="runs-head">
+        <h2 id="runs-title">Runs</h2>
+      </div>
+      <ul id="job-list" class="job-list"></ul>
+      <div id="empty-state" class="empty">
+        <p class="empty-title">No runs yet</p>
+        <p>Add a video on the left. The transcript and reviews appear here.</p>
+      </div>
+
+      <article id="viewer" class="viewer" hidden>
+        <div class="viewer-head">
+          <div>
+            <h3 id="viewer-title"></h3>
+            <p class="meta" id="viewer-meta"></p>
+          </div>
+          <div class="viewer-actions">
+            <span class="pill" id="viewer-status"></span>
+            <button type="button" class="ghost" id="cancel-btn" hidden>Cancel</button>
+          </div>
+        </div>
+        <details class="log" id="log-box">
+          <summary id="log-summary">Progress</summary>
+          <ol id="log"></ol>
+        </details>
+        <p class="form-error" id="viewer-error" hidden></p>
+        <div class="tabs" id="file-tabs" role="tablist"></div>
+        <div class="file-toolbar" id="file-toolbar" hidden>
+          <span class="meta" id="file-meta"></span>
+          <div>
+            <button type="button" class="ghost" id="copy-btn">Copy</button>
+            <a class="ghost button" id="download-btn" href="#" download>Download</a>
+          </div>
+        </div>
+        <div class="file-view" id="file-view"></div>
+      </article>
+    </section>
+  </main>
+
+  <!-- Template editor -->
+  <dialog id="template-dialog">
+    <form method="dialog" id="template-form" class="dialog-body">
+      <h3 id="template-dialog-title">New template</h3>
+      <label>Name <input id="tpl-name" type="text" placeholder="bug-bash" pattern="[a-z0-9][a-z0-9-]*" required></label>
+      <label>Template (Markdown; optional front matter with name, description, instructions)
+        <textarea id="tpl-content" rows="16" spellcheck="false"></textarea>
+      </label>
+      <p class="hint">Headings are kept in order. <code>{{placeholders}}</code> describe what goes there. Saved to ~/.config/reelscribe/templates.</p>
+      <p class="form-error" id="tpl-error" hidden></p>
+      <div class="dialog-actions">
+        <button type="button" class="ghost" id="tpl-cancel">Cancel</button>
+        <button type="submit" class="primary" id="tpl-save">Save template</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Template preview / setup -->
+  <dialog id="info-dialog">
+    <div class="dialog-body">
+      <h3 id="info-title"></h3>
+      <div id="info-body" class="info-body"></div>
+      <div class="dialog-actions">
+        <button type="button" class="ghost" id="info-edit" hidden>Edit a copy</button>
+        <button type="button" class="primary" id="info-close">Close</button>
+      </div>
+    </div>
+  </dialog>
+</body>
+</html>

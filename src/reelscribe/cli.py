@@ -107,8 +107,15 @@ def build_parser() -> argparse.ArgumentParser:
     cache = sub.add_parser("cache", help="show or clear cached downloads and transcripts")
     cache.add_argument("action", choices=["info", "clear"], nargs="?", default="info")
     cache.add_argument("--media-only", action="store_true",
-                       help="clear downloaded media and audio but keep transcripts")
+                       help="clear downloaded media, uploads and audio but keep transcripts")
     _add_common(cache)
+
+    ui = sub.add_parser("ui", help="open the web interface in your browser")
+    ui.add_argument("--host", default="127.0.0.1",
+                    help="address to listen on (default 127.0.0.1, this computer only)")
+    ui.add_argument("--port", type=int, default=8765, help="port (default 8765; 0 picks a free one)")
+    ui.add_argument("--no-browser", action="store_true", help="do not open a browser window")
+    _add_common(ui)
 
     init = sub.add_parser("init", help="write an example reelscribe.yaml")
     init.add_argument("path", nargs="?", default="reelscribe.yaml")
@@ -289,7 +296,9 @@ def cmd_cache(args: argparse.Namespace) -> int:
     import shutil
 
     root = _settings(args).cache_dir
-    parts = ["media", "work"] if args.media_only else ["media", "work", "transcripts"]
+    parts = ["media", "work", "uploads"]
+    if not args.media_only:
+        parts.append("transcripts")
     if args.action == "clear":
         freed = 0
         for part in parts:
@@ -298,8 +307,19 @@ def cmd_cache(args: argparse.Namespace) -> int:
         print(f"Cleared {', '.join(parts)} in {root} ({freed / 1e6:,.1f} MB freed)")
         return 0
     print(f"cache: {root}")
-    for part in ("media", "work", "transcripts"):
+    for part in ("media", "work", "uploads", "transcripts"):
         print(f"  {part:<12} {_dir_size(root / part) / 1e6:>10,.1f} MB")
+    return 0
+
+
+def cmd_ui(args: argparse.Namespace) -> int:
+    from .ui.server import serve
+
+    try:
+        serve(_settings(args), host=args.host, port=args.port, open_browser=not args.no_browser)
+    except OSError as exc:
+        raise ReelscribeError(f"Could not start the UI on {args.host}:{args.port}: {exc}. "
+                              "Try another port with --port.")
     return 0
 
 
@@ -329,6 +349,7 @@ COMMANDS = {
     "templates": cmd_templates,
     "providers": cmd_providers,
     "cache": cmd_cache,
+    "ui": cmd_ui,
     "init": cmd_init,
     "auth": cmd_auth,
 }

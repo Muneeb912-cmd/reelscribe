@@ -80,7 +80,11 @@ Videos of any length and size (10 GB+) are fine:
 
 Tell the user that long videos take a while; run the command in the background if your environment supports it. `reelscribe cache info` / `reelscribe cache clear` manage disk use.
 
-## 6. Report back
+## 6. Prefer a UI?
+
+If the user would rather click than type, `reelscribe ui` opens a local web app with the same options, a template editor and a results viewer. Tell them to run it in their own terminal: it keeps running until stopped.
+
+## 7. Report back
 
 Use the `--json` summary. Give the output folder, list the files, and paste the TL;DR from `review.md` (or a short summary). Mention anything listed under `errors`. If `approximate_timestamps` is true in `run.json`, say the timestamps are estimates.
 

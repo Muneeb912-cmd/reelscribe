@@ -12,7 +12,7 @@ reelscribe fetches a video from **Loom**, **Google Drive**, a **URL** or **local
 2. **A template review**: give it any Markdown template (meeting notes, sales call, bug bash, your company's format) and the review follows it heading by heading.
 3. **A general review**: TL;DR, key points, decisions, strengths, improvements and an overall score.
 
-It is a Python library, a CLI and an **AI agent skill** (a Claude Code plugin), and every part can be swapped: sources, transcription engines, LLMs, outputs and templates.
+It is a **web app**, a CLI, a Python library and an **AI agent skill** (a Claude Code plugin), and every part can be swapped: sources, transcription engines, LLMs, outputs and templates.
 
 ```bash
 reelscribe run "https://www.loom.com/share/<id>" -t meeting-notes
@@ -34,6 +34,7 @@ reelscribe-output/weekly-sync/
 - [Features](#features)
 - [Install](#install)
 - [Quick start](#quick-start)
+- [Web UI](#web-ui)
 - [Use it as an AI skill](#use-it-as-an-ai-skill)
 - [Sources: Loom, Google Drive, URL, local](#sources)
 - [Templates](#templates)
@@ -53,6 +54,7 @@ reelscribe-output/weekly-sync/
 - **Caching.** Re-running with a new template or model skips the download and transcription.
 - **Fault tolerant.** Retries with backoff; one failed review never loses the transcript or the other reviews.
 - **Pluggable.** Sources, transcribers, LLMs and outputs are registries; third-party packages add plugins through Python entry points.
+- **Web UI included.** `reelscribe ui` serves a local app with no extra dependencies.
 - **Light.** The core depends only on PyYAML. Provider SDKs are optional extras.
 
 ## Install
@@ -97,16 +99,35 @@ reelscribe review reelscribe-output/demo/transcript.json -t sales-call -l gemini
 
 | Command | Does |
 |---|---|
+| `ui` | open the web interface |
 | `run SOURCE` | fetch, transcribe, write all outputs |
 | `transcribe SOURCE` | transcript files only |
 | `review FILE` | reviews for an existing transcript |
 | `templates list` / `show NAME` | browse templates |
 | `providers` | plugins, SDKs, keys, ffmpeg |
-| `cache info` / `cache clear` | disk used by cached media and transcripts |
+| `cache info` / `cache clear` | disk used by cached media, uploads and transcripts |
 | `auth gdrive` | authorize private Google Drive access |
 | `init` | write an example `reelscribe.yaml` |
 
 Useful flags: `-T/--transcriber`, `-l/--llm` (repeatable), `-t/--template` (repeatable), `--outputs transcript,srt,review`, `--language`, `--review-language`, `--instructions`, `-o/--out`, `--no-review`, `--no-cache`, `--json` (machine-readable summary for scripts and agents).
+
+## Web UI
+
+```bash
+reelscribe ui
+```
+
+This opens a local web app in your browser:
+
+![reelscribe web UI](docs/ui.jpg)
+
+- **Sources:** paste a Loom, Google Drive or video link, drop a file (streamed to disk, so multi-GB uploads work), or point to a file on disk.
+- **Options:** pick the transcriber, one or more reviewers (each with an optional model override), templates and transcript formats.
+- **Templates:** preview any template, or write your own in the built-in editor. Saved templates go to `~/.config/reelscribe/templates`.
+- **Runs:** live progress, cancel, and a viewer with rendered reviews, the transcript, and copy and download buttons.
+- **Setup:** the chips in the top bar show whether ffmpeg, the SDKs and the API keys are ready.
+
+The UI uses the same config and cache as the CLI. It listens on `127.0.0.1` only, and every request must carry a random per-session token, which is in the link `reelscribe ui` prints and opens. It refuses requests whose Host header isn't a loopback name. Options: `--port 8765`, `--no-browser`, `--host` (only if you understand that anyone who can reach the port and has the link can read local files and use your keys).
 
 ## Use it as an AI skill
 

@@ -55,6 +55,23 @@ When `media.keep_downloads` is false, a downloaded video is deleted after transc
 - Each output runs on its own: a failure is recorded in `RunResult.errors` and `run.json` and the others continue (`--strict` stops instead).
 - Errors that the user can fix are `ReelscribeError` subclasses and appear as one-line messages in the CLI.
 
+## Web UI
+
+`reelscribe ui` (`src/reelscribe/ui/`) is a stdlib `ThreadingHTTPServer` that serves a static single-page app (`ui/static/`) and a JSON API over the same `Pipeline`:
+
+| Endpoint | Purpose |
+|---|---|
+| `GET /api/status` | providers, SDK and key status, ffmpeg, defaults, templates |
+| `GET/POST /api/templates[/<name>]` | read templates; save one to `~/.config/reelscribe/templates` |
+| `POST /api/upload?filename=` | stream a file to `cache_dir/uploads/` in 1 MB pieces |
+| `POST /api/jobs`, `GET /api/jobs[/<id>]` | start a run, list runs, get status and log |
+| `POST /api/jobs/<id>/cancel` | cooperative cancel, at the next progress step |
+| `GET /api/jobs/<id>/files/<name>` | a result file (only files the job listed, inside its folder) |
+
+`JobManager` (`ui/jobs.py`) runs jobs on a two-worker thread pool. A job's progress callback writes its log and raises `JobCancelled` once cancel is requested.
+
+Security: loopback bind by default; a random token is required on every API call, compared with `hmac.compare_digest`; requests whose Host header is not a loopback name are refused (DNS rebinding); strict CSP with no inline script; `nosniff`; the Markdown renderer escapes all text before formatting, so model output cannot inject HTML.
+
 ## Configuration
 
 `Settings.load()` merges the defaults, the config file (with `${ENV}` interpolation), environment variables (API keys) and overrides. `factory.build_llm()` and `build_transcriber()` resolve `name[:model]`, so `providers.<alias>.type` can point any alias at a plugin (for example an OpenAI-compatible endpoint).

@@ -5,6 +5,8 @@ All notable changes to this project are documented here. The format follows [Kee
 ## [Unreleased]
 
 ### Added
+- Web UI: `reelscribe ui` serves a local single-page app (stdlib server, no new dependencies) for links, streamed uploads and local files. It covers provider, model, template and output selection, a template editor, live progress, cancelling, and a results viewer with rendered Markdown, copy and download. It is protected by a per-session token, loopback-only Host checks and a strict CSP.
+- `reelscribe cache` also counts and clears UI uploads.
 - AI Engineering Playbook v1.3.1 as the `.playbook` submodule, with `AGENTS.md` project rules and `CLAUDE.md`.
 
 ## [0.1.0] - 2026-12-22
