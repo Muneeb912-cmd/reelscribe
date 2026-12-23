@@ -14,6 +14,8 @@ reelscribe fetches a video from **Loom**, **Google Drive**, a **URL** or **local
 
 It is a **web app**, a CLI, a Python library and an **AI agent skill** (a Claude Code plugin), and every part can be swapped: sources, transcription engines, LLMs, outputs and templates.
 
+![reelscribe web UI: a finished run with the general review](docs/screenshots/run-results.jpg)
+
 ```bash
 reelscribe run "https://www.loom.com/share/<id>" -t meeting-notes
 ```
@@ -34,7 +36,7 @@ reelscribe-output/weekly-sync/
 - [Features](#features)
 - [Install](#install)
 - [Quick start](#quick-start)
-- [Web UI](#web-ui)
+- [Web UI](#web-ui) (screenshots)
 - [Use it as an AI skill](#use-it-as-an-ai-skill)
 - [Sources: Loom, Google Drive, URL, local](#sources)
 - [Templates](#templates)
@@ -44,6 +46,7 @@ reelscribe-output/weekly-sync/
 - [Python API](#python-api)
 - [Extending reelscribe](#extending-reelscribe)
 - [How it works](#how-it-works)
+- [Development and CI/CD](#development)
 
 ## Features
 
@@ -117,9 +120,25 @@ Useful flags: `-T/--transcriber`, `-l/--llm` (repeatable), `-t/--template` (repe
 reelscribe ui
 ```
 
-This opens a local web app in your browser:
+This opens a local web app in your browser.
 
-![reelscribe web UI](docs/ui.jpg)
+**Start a run and read the results.** Pick a source, a transcriber, one or more reviewers and templates on the left; progress and every output appear on the right.
+
+![New run form and the general review of a finished run](docs/screenshots/run-results.jpg)
+
+**Template reviews** follow your template heading by heading, tables included:
+
+![A meeting-notes template review with an action-item table](docs/screenshots/template-review.jpg)
+
+**The transcript**, plus SRT and `run.json`, with copy and download buttons:
+
+![The plain-text transcript tab with speaker labels](docs/screenshots/transcript.jpg)
+
+**Write your own templates** in the built-in editor:
+
+![The new-template editor with a bug-bash template](docs/screenshots/template-editor.jpg)
+
+<sub>Screenshots are from a demo run with stand-in providers (shown as `demo`), so no API keys were used. With keys set, Claude, GPT and Gemini appear as reviewers.</sub>
 
 - **Sources:** paste a Loom, Google Drive or video link, drop a file (streamed to disk, so multi-GB uploads work), or point to a file on disk.
 - **Options:** pick the transcriber, one or more reviewers (each with an optional model override), templates and transcript formats.
@@ -351,6 +370,16 @@ pytest && ruff check .
 ```
 
 The tests need no network or API keys; the ffmpeg integration tests run when ffmpeg is installed. See [CONTRIBUTING.md](CONTRIBUTING.md).
+
+### CI/CD
+
+| Workflow | Runs on | What it does |
+|---|---|---|
+| [`ci.yml`](.github/workflows/ci.yml) | every pull request and push to `main` | `ruff`; version/CHANGELOG/skill consistency; tests on Linux (Python 3.9-3.13, real ffmpeg), macOS and Windows; builds the wheel and sdist, runs `twine check`, checks the wheel ships its prompts, templates and UI, and smoke-tests a clean install |
+| [`release.yml`](.github/workflows/release.yml) | a pushed `v*` tag | checks the tag matches the version, reruns the whole CI, builds once, attests build provenance, publishes to PyPI with trusted publishing (no stored token), then creates a GitHub Release with the same files and the CHANGELOG notes |
+| [`dependabot.yml`](.github/dependabot.yml) | weekly | grouped updates for GitHub Actions and Python dependencies |
+
+All actions are pinned to commit SHAs, jobs get the least permissions they need, and checkouts don't keep credentials. How to cut a release: [docs/RELEASING.md](docs/RELEASING.md).
 
 AI coding agents working on this repo follow [`AGENTS.md`](AGENTS.md), which builds on the [AI Engineering Playbook](https://github.com/Muneeb912-cmd/ai-engineering-playbook) (the `.playbook` submodule). If you cloned without `--recurse-submodules`, run `git submodule update --init`.
 
