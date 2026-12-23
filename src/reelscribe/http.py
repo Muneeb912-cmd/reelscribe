@@ -11,9 +11,10 @@ import urllib.request
 from pathlib import Path
 from typing import Any, Callable, Dict, Optional, Tuple
 
+from . import __version__
 from .errors import SourceError
 
-USER_AGENT = "reelscribe/0.1 (+https://github.com/Muneeb912-cmd/reelscribe)"
+USER_AGENT = f"reelscribe/{__version__} (+https://github.com/Muneeb912-cmd/reelscribe)"
 
 
 def _request(url: str, method: str = "GET", headers: Optional[Dict[str, str]] = None,

@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "reelscribe"
-version = "0.1.0"
+dynamic = ["version"]
 description = "Transcribe videos from Loom, Google Drive or local storage and turn them into transcripts, template-driven reviews and general reviews with Claude, GPT or Gemini."
 readme = "README.md"
 requires-python = ">=3.9"
@@ -49,7 +49,7 @@ all = [
   "google-auth[requests]>=2.20",
   "google-auth-oauthlib>=1.0",
 ]
-dev = ["pytest>=7.4", "ruff>=0.6"]
+dev = ["pytest>=7.4", "ruff==0.17.8", "build>=1.2", "twine>=6.0"]
 
 [project.scripts]
 reelscribe = "reelscribe.cli:main"
@@ -59,6 +59,9 @@ Homepage = "https://github.com/Muneeb912-cmd/reelscribe"
 Repository = "https://github.com/Muneeb912-cmd/reelscribe"
 Issues = "https://github.com/Muneeb912-cmd/reelscribe/issues"
 Changelog = "https://github.com/Muneeb912-cmd/reelscribe/blob/main/CHANGELOG.md"
+
+[tool.hatch.version]
+path = "src/reelscribe/__init__.py"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/reelscribe"]
