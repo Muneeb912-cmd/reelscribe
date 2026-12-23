@@ -323,13 +323,15 @@ More in [docs/architecture.md](docs/architecture.md).
 ## Development
 
 ```bash
-git clone https://github.com/Muneeb912-cmd/reelscribe && cd reelscribe
+git clone --recurse-submodules https://github.com/Muneeb912-cmd/reelscribe && cd reelscribe
 python -m venv .venv && . .venv/bin/activate
 pip install -e ".[all,dev]"
 pytest && ruff check .
 ```
 
 The tests need no network or API keys; the ffmpeg integration tests run when ffmpeg is installed. See [CONTRIBUTING.md](CONTRIBUTING.md).
+
+AI coding agents working on this repo follow [`AGENTS.md`](AGENTS.md), which builds on the [AI Engineering Playbook](https://github.com/Muneeb912-cmd/ai-engineering-playbook) (the `.playbook` submodule). If you cloned without `--recurse-submodules`, run `git submodule update --init`.
 
 ## License
 

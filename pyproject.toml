@@ -64,7 +64,8 @@ Changelog = "https://github.com/Muneeb912-cmd/reelscribe/blob/main/CHANGELOG.md"
 packages = ["src/reelscribe"]
 
 [tool.hatch.build.targets.sdist]
-include = ["src", "tests", "README.md", "LICENSE", "CHANGELOG.md"]
+include = ["/src", "/tests", "/README.md", "/LICENSE", "/CHANGELOG.md"]
+exclude = ["/.playbook"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
