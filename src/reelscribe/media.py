@@ -90,6 +90,13 @@ def extract_audio_from_url(url: str, out: Path, headers: Optional[dict] = None,
         cmd += ["-headers", "".join(f"{k}: {v}\r\n" for k, v in headers.items())]
     cmd += ["-i", url, "-vn", "-ac", "1", "-ar", str(sample_rate), "-b:a", bitrate, str(tmp)]
     _run(cmd)
+    # ffmpeg can exit 0 with an empty result (e.g. a server without Range
+    # support for an MP4 whose index is at the end). Callers fall back to a
+    # full download on MediaError, so check before reporting success.
+    duration = probe_duration(tmp) if tmp.exists() else None
+    if not duration or duration < 0.1:
+        tmp.unlink(missing_ok=True)
+        raise MediaError(f"Streaming produced no audio from {url.split('?')[0]}")
     tmp.replace(out)
     return out
 

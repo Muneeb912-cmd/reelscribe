@@ -31,13 +31,19 @@ classifiers = [
 dependencies = ["pyyaml>=6.0"]
 
 [project.optional-dependencies]
-anthropic = ["anthropic>=2.0"]
+# anthropic 2.x (Claude API version 2026-10-21) needs Python 3.10+; on 3.9 the
+# 0.x line (API version 2023-06-01) works with the same calls.
+anthropic = [
+  "anthropic>=2.0; python_version >= '3.10'",
+  "anthropic>=0.40,<2; python_version < '3.10'",
+]
 openai = ["openai>=1.60"]
 gemini = ["google-genai>=1.0"]
 gdrive = ["google-auth[requests]>=2.20", "google-auth-oauthlib>=1.0"]
 whisper = ["faster-whisper>=1.0"]
 all = [
-  "anthropic>=2.0",
+  "anthropic>=2.0; python_version >= '3.10'",
+  "anthropic>=0.40,<2; python_version < '3.10'",
   "openai>=1.60",
   "google-genai>=1.0",
   "google-auth[requests]>=2.20",
