@@ -1,6 +1,9 @@
 {
   "name": "reelscribe",
-  "owner": { "name": "Muneeb", "url": "https://github.com/Muneeb912-cmd" },
+  "owner": {
+    "name": "Muneeb",
+    "url": "https://github.com/Muneeb912-cmd"
+  },
   "metadata": {
     "description": "Video transcription and review skills"
   },

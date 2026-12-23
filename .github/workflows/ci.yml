@@ -4,23 +4,41 @@ on:
   push:
     branches: [main]
   pull_request:
+  workflow_call: # reused by release.yml, so a release runs exactly these checks
 
 permissions:
   contents: read
 
+concurrency:
+  # Cancel superseded runs for the same PR or branch (never for release calls).
+  group: ci-${{ github.workflow_ref }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  PIP_DISABLE_PIP_VERSION_CHECK: "1"
+  PYTHONUTF8: "1"
+
 jobs:
   lint:
+    name: lint + consistency
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
-      - run: pip install ruff
+      - run: pip install ruff==0.17.8
       - run: ruff check .
+      - name: Versions, CHANGELOG and skill metadata agree
+        run: python scripts/release_check.py
 
   test:
+    name: test (${{ matrix.os }}, ${{ matrix.python }})
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
     strategy:
       fail-fast: false
       matrix:
@@ -36,13 +54,17 @@ jobs:
           - os: windows-latest
             python: "3.12"
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: ${{ matrix.python }}
+          cache: pip
+          cache-dependency-path: pyproject.toml
       - name: Install ffmpeg (Linux)
         if: runner.os == 'Linux'
-        run: sudo apt-get update && sudo apt-get install -y ffmpeg
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends ffmpeg
       - name: Install ffmpeg (macOS)
         if: runner.os == 'macOS'
         run: brew install ffmpeg
@@ -51,12 +73,28 @@ jobs:
       - name: Test
         run: pytest -rs
 
-  build:
+  package:
+    name: build + package checks
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
-      - run: pip install build && python -m build
-      - run: pip install dist/*.whl && reelscribe --version && reelscribe templates list
+      - run: pip install build==1.6.1 twine==7.0.0
+      - run: python -m build
+      - name: Metadata is valid for PyPI
+        run: twine check --strict dist/*
+      - name: Wheel ships its prompts, templates and UI
+        run: python scripts/release_check.py --wheel dist/*.whl
+      - name: Clean install of the wheel works
+        run: |
+          python -m venv /tmp/wheel-env
+          /tmp/wheel-env/bin/pip install dist/*.whl
+          cd /tmp
+          /tmp/wheel-env/bin/reelscribe --version
+          /tmp/wheel-env/bin/reelscribe templates list
+          /tmp/wheel-env/bin/reelscribe providers
